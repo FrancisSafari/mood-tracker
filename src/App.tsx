@@ -7,7 +7,7 @@ function App() {
   const [mood, setMood] = useState('');
   const [counter, setCounter] = useState(0);
   const [moodHistory, setMoodHistory] = useState([]);
-
+  const total = moodHistory.length;
 
 
   // Remember saved mood
@@ -24,6 +24,19 @@ function App() {
       localStorage.setItem('lastMood', mood);
     }
   }, [mood]);
+  
+
+  useEffect(()=>{
+    const savedHistory = localStorage.getItem('moodHistory');
+    if (savedHistory) {
+      setMoodHistory(JSON.parse(savedHistory));
+    }
+  }, []);
+
+  useEffect(()=>{
+    localStorage.setItem('moodHistory', JSON.stringify(moodHistory));
+  }, [moodHistory])
+
 
   const moodChange = (newMood: string) => {
     const entry = {
@@ -37,6 +50,21 @@ function App() {
   };
 
 
+  const counts = moodHistory.reduce((result, entry) => {
+    if (result[entry.mood]){
+      result[entry.mood] = result[entry.mood] + 1;
+    }
+    else {
+      result[entry.mood] = 1;
+    }
+
+    return result;
+
+  }, {});
+
+  console.log(counts);
+
+// This fucntion saves a timestamp for when someone clicks on a mood
   function formatTimeAgo(timestamp: string): sting {
     const now = new Date();
     const past = new Date(timestamp);
@@ -63,6 +91,7 @@ function App() {
     { id: 4, name: 'bored', label: 'Feel Bored', color: 'red' },
   ]
 
+  const moodcounts = [counts]
   
 
   let message;
@@ -83,6 +112,7 @@ function App() {
       <h1 className="text-4xl font-bold text-blue-600 mb-4">Mood tracker</h1>
       <p>current mood: {mood}</p>
       <p>mood changes: {counter}</p>
+      
 
       {moods.map((moodItem) => (
         <MoodButton
@@ -102,6 +132,11 @@ function App() {
       </p>
       ))}
       </div>
+      <p>
+        Mood Statistics: {total}
+        {moodcounts.map()}
+
+      </p>
   
       {message}
 
